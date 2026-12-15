@@ -1,0 +1,56 @@
+name: Crawl PZ Workshop Manifests
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Crawl mode
+        required: true
+        default: incremental
+        type: choice
+        options:
+          - incremental
+          - bootstrap
+      max_pages:
+        description: Maximum Steam pages to crawl
+        required: true
+        default: '40'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run manifest crawler
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'incremental' }}"
+          MAX_PAGES="${{ github.event.inputs.max_pages || '40' }}"
+          node scripts/crawl_pz_manifests.mjs --self-test
+          node scripts/crawl_pz_manifests.mjs --mode="$MODE" --max-pages="$MAX_PAGES"
+
+      - name: Commit updated buckets
+        run: |
+          if [ -n "$(git status --porcelain buckets index_meta.json)" ]; then
+            git config user.name "spiffolab-index-bot"
+            git config user.email "spiffolab-index-bot@users.noreply.github.com"
+            git add buckets index_meta.json
+            git commit -m "Update PZ Workshop manifest index ($(date -u +%Y-%m-%d))"
+            git push
+          else
+            echo "No manifest changes detected."
+          fi
