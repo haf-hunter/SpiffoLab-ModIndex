@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "appId": 108600,
   "bucketCount": 256,
-  "lastRunUtc": "2026-12-16T14:25:45.000Z",
+  "lastRunUtc": "2026-12-17T09:53:44.000Z",
   "lastMode": "incremental",
   "usedApiKey": false,
   "lastFetchedRecords": 100,
   "updatedBuckets": 84,
-  "totalMods": 193,
-  "totalManifests": 199
+  "totalMods": 285,
+  "totalManifests": 298
 }
